@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Detect News{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Classifier</p>
+  <h1>Verify News Content</h1>
+</section>
+
+<section class="detect-layout">
+  <form class="detect-form" method="post" id="detectForm">
+    <label for="news_text">Enter news headline or full text</label>
+    <textarea id="news_text" name="news_text" maxlength="12000" required placeholder="Paste an article headline or full text here to verify its authenticity...">{{ input_text }}</textarea>
+    {% if error %}
+      <p class="form-error">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ error }}</span>
+      </p>
+    {% endif %}
+    <div class="form-row">
+      <span id="charCount">{{ input_text|length }}/12000</span>
+      <button class="button primary" type="submit">
+        <span class="button-text">Detect authenticity</span>
+        <span class="loader" aria-hidden="true"></span>
+      </button>
+    </div>
+  </form>
+
+  <aside class="result-panel">
+    {% if result %}
+      <div class="result-card {{ result.label|lower }}">
+        <span class="badge {{ result.label|lower }}">{{ result.label }}</span>
+        <h2>{{ result.confidence }}% confidence</h2>
+        <div class="progress"><span style="width: {{ result.confidence }}%"></span></div>
+        <p class="source">{{ result.source }}</p>
+      </div>
+
+      <div class="stats-grid compact">
+        <div><strong>{{ result.analysis.word_count }}</strong><span>Words</span></div>
+        <div><strong>{{ result.analysis.character_count }}</strong><span>Characters</span></div>
+        <div><strong>{{ result.analysis.sentence_count }}</strong><span>Sentences</span></div>
+      </div>
+
+      <div class="explain-list">
+        <h2>Why this result?</h2>
+        {% for note in result.explanations %}
+          <p>{{ note }}</p>
+        {% endfor %}
+      </div>
+
+      {% if result.analysis.top_words %}
+        <div class="word-chart">
+          <h2>Frequent words</h2>
+          {% for word, count in result.analysis.top_words %}
+            <div class="bar-row">
+              <span>{{ word }}</span>
+              <div class="bar"><i style="width: {{ [count * 14, 100]|min }}%"></i></div>
+              <strong>{{ count }}</strong>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        <h2>Awaiting Analysis</h2>
+        <p>Submit text in the input box on the left, and the model's confidence scores and detailed explanations will appear here.</p>
+      </div>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}

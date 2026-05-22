@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Model Statistics{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Model statistics</p>
+  <h1>Saved model performance</h1>
+</section>
+
+<section class="stats-grid">
+  <div><strong>{{ summary.model_count }}</strong><span>Model files</span></div>
+  <div><strong>{{ summary.best_accuracy }}%</strong><span>Top accuracy</span></div>
+  <div><strong>{{ summary.best_model }}</strong><span>Best recorded model</span></div>
+</section>
+
+<section class="table-section">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Accuracy</th>
+          <th>Fake F1</th>
+          <th>Real F1</th>
+          <th>Prediction time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in model_rows %}
+          <tr>
+            <td>{{ row['Model'] }}</td>
+            <td>{{ (row['Accuracy']|float * 100)|round(2) }}%</td>
+            <td>{{ (row['Fake F1-Score']|float * 100)|round(2) }}%</td>
+            <td>{{ (row['Real F1-Score']|float * 100)|round(2) }}%</td>
+            <td>{{ row['Prediction Time (s)']|float|round(4) }}s</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

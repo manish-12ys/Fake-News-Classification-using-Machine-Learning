@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}About - Fake News Detector{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">About the Project</p>
+  <h1>Machine Learning Classifier Pipeline</h1>
+</section>
+
+<section class="content-band" style="max-width: 900px; margin-bottom: 40px;">
+  <p>
+    This web application exposes the classification models and evaluations generated during our machine learning training runs. It is designed to be lightweight, easy to explain, and visually clear.
+  </p>
+  <p>
+    Current active classifier: <strong style="color: var(--primary);">{{ stats.loaded_model }}</strong>. 
+    Top recorded accuracy: <strong>{{ stats.best_accuracy }}%</strong> using the trained <strong>{{ stats.best_model }}</strong> model.
+  </p>
+</section>
+
+<h2 style="text-align: center; margin-bottom: 24px;">How it Works</h2>
+
+<section class="feature-grid" style="margin-top: 0;">
+  <article class="feature-card">
+    <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 12px;">01</div>
+    <h2>Statistical Extraction</h2>
+    <p>The input text is processed locally to extract structural features, including word counts, sentence lengths, capitalization patterns, and lexical frequencies.</p>
+  </article>
+  <article class="feature-card">
+    <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 12px;">02</div>
+    <h2>Lexical Matching</h2>
+    <p>A dictionary-matching pass checks for predefined clickbait phrases, extreme emotional language, conspiracy cues, and credibility indicators to calculate a raw risk score.</p>
+  </article>
+  <article class="feature-card">
+    <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 12px;">03</div>
+    <h2>Model Inference</h2>
+    <p>The statistical vector is sent directly to the loaded Python model (such as XGBoost or Logistic Regression) to generate a binary REAL/FAKE classification and confidence probability.</p>
+  </article>
+</section>
+{% endblock %}

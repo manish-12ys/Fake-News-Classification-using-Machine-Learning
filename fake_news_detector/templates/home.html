@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Fake News Detector{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Misinformation analysis</p>
+    <h1>Fake News Detector</h1>
+    <p class="hero-text">
+      Check headlines and articles with saved machine learning models, confidence scoring,
+      detailed text statistics, and clear explainable evidence signals.
+    </p>
+    <div class="hero-actions">
+      <a class="button primary" href="{{ url_for('main.detect') }}">Start detection</a>
+      <a class="button secondary" href="{{ url_for('main.stats') }}">View model stats</a>
+    </div>
+  </div>
+  <div class="status-panel">
+    <div>
+      <span class="metric">{{ stats.model_count }}</span>
+      <span class="label">Saved models</span>
+    </div>
+    <div>
+      <span class="metric">{{ stats.best_accuracy }}%</span>
+      <span class="label">Best recorded accuracy</span>
+    </div>
+    <div>
+      <span class="metric small">{{ stats.loaded_model }}</span>
+      <span class="label">Runtime mode</span>
+    </div>
+  </div>
+</section>
+
+<section class="feature-grid">
+  <article class="feature-card">
+    <!-- Search / Radar Icon -->
+    <svg class="feature-icon" viewBox="0 0 24 24" width="24" height="24" stroke="var(--primary)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px;">
+      <circle cx="12" cy="12" r="10"></circle>
+      <circle cx="12" cy="12" r="6"></circle>
+      <circle cx="12" cy="12" r="2"></circle>
+    </svg>
+    <h2>Article Detection</h2>
+    <p>Submit a headline or full article and receive a REAL or FAKE classification with statistical confidence.</p>
+  </article>
+  <article class="feature-card">
+    <!-- Message/Alert Icon -->
+    <svg class="feature-icon" viewBox="0 0 24 24" width="24" height="24" stroke="var(--primary)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px;">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      <line x1="12" y1="9" x2="12" y2="13"></line>
+      <line x1="12" y1="17" x2="12.01" y2="17"></line>
+    </svg>
+    <h2>Explainable Signals</h2>
+    <p>See suspicious words, emotional phrasing, clickbait structures, and text metrics that influenced the model.</p>
+  </article>
+  <article class="feature-card">
+    <!-- Activity/Chart Icon -->
+    <svg class="feature-icon" viewBox="0 0 24 24" width="24" height="24" stroke="var(--primary)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px;">
+      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+    </svg>
+    <h2>Model Reporting</h2>
+    <p>Review and compare classification performance metrics and inference speeds across all training runs.</p>
+  </article>
+</section>
+{% endblock %}
