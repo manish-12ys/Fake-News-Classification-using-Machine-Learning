@@ -1,9 +1,9 @@
 from flask import Flask
 
-from .routes import main_bp
-
 
 def create_app():
+    from .routes import main_bp
+
     app = Flask(__name__)
     app.config["SECRET_KEY"] = "fake-news-detector-dev-key"
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024

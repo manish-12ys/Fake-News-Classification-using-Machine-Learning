@@ -26,6 +26,7 @@ import time
 import joblib
 import os
 import shutil
+from pathlib import Path
 
 from sklearn.ensemble import (
     ExtraTreesClassifier,
@@ -54,6 +55,12 @@ from lightgbm import LGBMClassifier
 from catboost import CatBoostClassifier
 from sklearn.neural_network import MLPClassifier
 
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+TRAINING_DIR = PROJECT_ROOT / "data" / "training"
+MODELS_DIR = PROJECT_ROOT / "models"
+METRICS_FILE = PROJECT_ROOT / "notebooks" / "model_performance_cpu.csv"
+
 """**loading the models**"""
 
 wv = api.load('word2vec-google-news-300')
@@ -64,7 +71,7 @@ nlp = spacy.load("en_core_web_lg") # if this fails then run "python -m spacy dow
 import pandas as pd
 
 # Read the dataset
-df = pd.read_csv("/content/Fake News Classification using Machine Learning/Training Dataset/Training.csv")
+df = pd.read_csv(TRAINING_DIR / "Training.csv")
 
 # Map 'label' to numerical values
 df['label_num'] = df['label'].map({'Fake': 0, 'Real': 1})
@@ -205,7 +212,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 # Load the vector data
-vector_file_path = "/content/Fake News Classification using Machine Learning/Training Dataset/Training_Db_vector.pkl"
+vector_file_path = TRAINING_DIR / "Training_Db_vector.pkl"
 
 with open(vector_file_path, 'rb') as f:
     vector_data = pickle.load(f)
@@ -854,7 +861,7 @@ def test_models_with_dataset(folder_path, X_test_2d, y_test):
     return results
 
 # Define the folder path
-folder_path = "/content/all_models"
+folder_path = MODELS_DIR
 
 # Run the test and print results
 results = test_models_with_dataset(folder_path, X_test_2d, y_test)
@@ -873,8 +880,7 @@ import os
 import zipfile
 
 # Load the model performance data
-file_path = '/content/model_performance_cpu.csv'
-df = pd.read_csv(file_path)
+df = pd.read_csv(METRICS_FILE)
 
 # Clean model names by removing '.pkl' and '.h5' extensions
 df['Model'] = df['Model'].str.replace('.pkl', '').str.replace('.h5', '')

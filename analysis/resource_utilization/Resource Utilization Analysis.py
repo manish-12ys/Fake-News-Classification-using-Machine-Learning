@@ -5,12 +5,17 @@ import psutil
 import pandas as pd
 import tensorflow as tf
 from sklearn.metrics import classification_report, accuracy_score
-import pickle
 import numpy as np
+from pathlib import Path
 
-vector_file_path ="C:\\Users\\user\\Desktop\\mahi's work\\python\\Data Science projects\\Fake News Classification using Machine Learning\\Resource Utilization Analysis of Machine Learning Models\\test_vector_data.pkl"
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+MODELS_DIR = PROJECT_ROOT / "models"
+METRICS_FILE = PROJECT_ROOT / "notebooks" / "model_performance_cpu.csv"
+VECTOR_FILE = PROJECT_ROOT / "analysis" / "resource_utilization" / "test_vector_data.pkl"
+
 # Load the vector data
-with open(vector_file_path, 'rb') as f:
+with VECTOR_FILE.open('rb') as f:
     vector_data = pickle.load(f)
 
 X_test_2d = vector_data['vectors']
@@ -129,12 +134,12 @@ def test_models_with_dataset(folder_path, X_test_2d, y_test):
                 results = pd.concat([results, pd.DataFrame([row])], ignore_index=True)
 
     # Save results to a CSV file
-    results.to_csv("model_performance_cpu.csv", index=False)
+    results.to_csv(METRICS_FILE, index=False)
 
     return results
 
 # Define the folder path
-folder_path = "C:\\Users\\user\\Desktop\\mahi's work\\python\\Data Science projects\\Fake News Classification using Machine Learning\\Models"
+folder_path = MODELS_DIR
 
 # Run the test and print results
 results = test_models_with_dataset(folder_path, X_test_2d, y_test)

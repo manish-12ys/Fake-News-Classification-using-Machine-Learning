@@ -51,7 +51,7 @@ nlp = spacy.load("en_core_web_lg")
 The dataset is read, and NaN values are removed. The text data is vectorized using Word2Vec and spaCy.
 
 ```python
-df = pd.read_csv("/content/Fake News Classification using Machine Learning/Training Dataset/Training.csv")
+df = pd.read_csv("../data/training/Training.csv")
 df['label_num'] = df['label'].map({'Fake': 0, 'Real': 1})
 df = df.dropna()
 df.to_csv('Training2.csv', index=False)
@@ -296,7 +296,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 # Load the model performance data
-file_path = '/content/model_performance_cpu.csv'
+file_path = 'model_performance_cpu.csv'
 df = pd.read_csv(file_path)
 ```
 
@@ -474,4 +474,3 @@ plt.text(0.5, 0.5, final_decision, horizontalalignment='center', verticalalignme
 plt.axis('off')
 plt.show()
 ```
-

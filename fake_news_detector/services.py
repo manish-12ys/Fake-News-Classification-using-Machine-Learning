@@ -1,12 +1,8 @@
 import csv
 import math
 import pickle
-from pathlib import Path
 
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-MODELS_DIR = BASE_DIR / "Models"
-METRICS_FILE = BASE_DIR / "Notebook and code" / "model_performance_cpu.csv"
+from .settings import METRICS_FILE, MODELS_DIR
 
 
 class DetectorService:

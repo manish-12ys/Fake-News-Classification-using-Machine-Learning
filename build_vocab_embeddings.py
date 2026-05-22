@@ -1,18 +1,14 @@
 import re
 import csv
 import gzip
-import struct
 import pickle
 import urllib.request
-from pathlib import Path
 import spacy
 import numpy as np
 
-# Define paths
-BASE_DIR = Path(__file__).resolve().parent
-MODELS_DIR = BASE_DIR / "Models"
-TRAIN_CSV = BASE_DIR / "Training Dataset" / "Training.csv"
-TEST_CSV = BASE_DIR / "Training Dataset" / "test.csv"
+from fake_news_detector.settings import MODELS_DIR, TEST_CSV, TRAIN_CSV
+
+
 OUTPUT_PKL = MODELS_DIR / "vocab_embeddings.pkl"
 
 # Import keywords from utils
