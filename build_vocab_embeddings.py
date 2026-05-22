@@ -6,6 +6,7 @@ import pickle
 import urllib.request
 from pathlib import Path
 import spacy
+import numpy as np
 
 # Define paths
 BASE_DIR = Path(__file__).resolve().parent
@@ -29,6 +30,9 @@ def extract_raw_words():
     print("Extracting raw words from datasets...")
     word_counts = {}
     
+    # Match alphabetical/numerical words, allowing internal dots/hyphens (e.g. U.S., anti-virus)
+    word_pattern = re.compile(r"\b[A-Za-z0-9.-]{2,}\b")
+    
     # 1. Read Training.csv
     if TRAIN_CSV.exists():
         with TRAIN_CSV.open("r", encoding="utf-8") as f:
@@ -37,9 +41,7 @@ def extract_raw_words():
             for row in reader:
                 if not row:
                     continue
-                # tokenize text
-                for m in re.finditer(r"\b[A-Za-z]{2,}\b", row[0]):
-                    w = m.group(0).lower()
+                for w in word_pattern.findall(row[0]):
                     word_counts[w] = word_counts.get(w, 0) + 1
                     
     # 2. Read test.csv
@@ -50,34 +52,36 @@ def extract_raw_words():
             for row in reader:
                 if not row:
                     continue
-                for m in re.finditer(r"\b[A-Za-z]{2,}\b", row[0]):
-                    w = m.group(0).lower()
+                for w in word_pattern.findall(row[0]):
                     word_counts[w] = word_counts.get(w, 0) + 1
 
     # 3. Add keywords from utils
     for kw in KEYWORDS:
-        for m in re.finditer(r"\b[A-Za-z]{2,}\b", kw):
-            w = m.group(0).lower()
+        for w in word_pattern.findall(kw):
             word_counts[w] = word_counts.get(w, 0) + 10 # high priority
 
     # Filter out rare words to keep vocab clean and compact (must appear >= 2 times)
-    vocab_raw = [w for w, count in word_counts.items() if count >= 2]
+    vocab_raw = {w for w, count in word_counts.items() if count >= 2}
     print(f"Total raw words: {len(word_counts)}, filtered (count >= 2): {len(vocab_raw)}")
     return vocab_raw
 
-def get_lemmas(raw_words):
-    print("Lemmatizing raw words with SpaCy...")
-    nlp = spacy.load("en_core_web_sm", disable=["parser", "ner"])
-    
-    lemmas = set()
+def get_target_words(raw_words, nlp):
+    print("Lemmatizing raw words with SpaCy to build target vocabulary...")
+    targets = set()
+    for w in raw_words:
+        targets.add(w)
+        targets.add(w.lower())
+        
     # Batch processing for speed
-    for doc in nlp.pipe(raw_words, batch_size=5000):
+    raw_list = list(raw_words)
+    for doc in nlp.pipe(raw_list, batch_size=5000):
         for token in doc:
             if not token.is_stop and not token.is_punct:
-                lemmas.add(token.lemma_)
+                targets.add(token.lemma_)
+                targets.add(token.lemma_.lower())
                 
-    print(f"Total unique lemmas extracted: {len(lemmas)}")
-    return lemmas
+    print(f"Total unique target keys: {len(targets)}")
+    return targets
 
 class BufferedStreamReader:
     def __init__(self, stream):
@@ -110,7 +114,7 @@ class BufferedStreamReader:
         self.buffer = self.buffer[n:]
         return res
 
-def download_and_extract_vectors(lemmas):
+def download_and_extract_vectors(targets, nlp):
     url = "https://github.com/RaRe-Technologies/gensim-data/releases/download/word2vec-google-news-300/word2vec-google-news-300.gz"
     print(f"Opening Word2Vec stream from {url}...")
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
@@ -118,7 +122,7 @@ def download_and_extract_vectors(lemmas):
     embeddings = {}
     try:
         with urllib.request.urlopen(req) as response:
-            print("Response received, starting Gzip decompression and parsing...")
+            print("Response received, Gzip decompression starting...")
             with gzip.GzipFile(fileobj=response) as gfile:
                 reader = BufferedStreamReader(gfile)
                 # read header
@@ -134,15 +138,11 @@ def download_and_extract_vectors(lemmas):
                 vec_size = int(rest_header.decode('utf-8'))
                 print(f"Word2Vec File Info: {num_words} total words, dimension {vec_size}")
                 
-                # We will limit search to the top 500,000 words (which contains 99.9% of actual vocabulary)
-                # This makes the process extremely fast and avoids downloading extra data.
+                # Scan top 500,000 words
                 word_limit = 500000
-                found_count = 0
-                
                 print(f"Scanning the first {word_limit:,} words in Word2Vec for matches...")
                 for i in range(num_words):
                     if i >= word_limit:
-                        # Skip reading the rest of the stream
                         break
                         
                     word_bytes = reader.read_until_space()
@@ -150,34 +150,41 @@ def download_and_extract_vectors(lemmas):
                         break
                         
                     vector_data = reader.read_bytes(vec_size * 4)
-                    
                     word = word_bytes.decode('utf-8', errors='ignore')
                     
-                    # We check both the word as-is and its lowercase form in our lemmas
-                    if word in lemmas or word.lower() in lemmas:
-                        vector = struct.unpack(f"{vec_size}f", vector_data)
+                    if word in targets or word.lower() in targets:
+                        vector = np.frombuffer(vector_data, dtype=np.float32).tolist()
                         embeddings[word] = vector
                         embeddings[word.lower()] = vector
-                        found_count += 1
+                        
+                        # Also lemmatize the word and add its lemma to embeddings
+                        doc = nlp(word)
+                        for token in doc:
+                            embeddings[token.lemma_] = vector
+                            embeddings[token.lemma_.lower()] = vector
                         
                     if (i + 1) % 50000 == 0:
-                        print(f"Scanned {i+1:,}/{word_limit:,} words. Found matches: {len(embeddings) // 2}")
+                        print(f"Scanned {i+1:,}/{word_limit:,} words. Embeddings size: {len(embeddings)}")
                 
-                print(f"Scan complete. Found vectors for {len(embeddings) // 2} lemmas.")
+                print(f"Scan complete. Collected {len(embeddings)} word/lemma vector mappings.")
     except Exception as e:
         print("Error during streaming/downloading:", e)
         
     return embeddings
 
 def main():
+    nlp = spacy.load("en_core_web_sm", disable=["parser", "ner"])
+    
     raw_words = extract_raw_words()
-    lemmas = get_lemmas(raw_words)
+    targets = get_target_words(raw_words, nlp)
     
-    # Ensure some essential punctuation/digits/words aren't missed
-    lemmas.add("real")
-    lemmas.add("fake")
+    # Ensure standard fallback tokens are included
+    targets.add("real")
+    targets.add("fake")
+    targets.add("reuters")
+    targets.add("reuter")
     
-    embeddings = download_and_extract_vectors(lemmas)
+    embeddings = download_and_extract_vectors(targets, nlp)
     
     if embeddings:
         print(f"Saving {len(embeddings)} word vectors to {OUTPUT_PKL}...")
