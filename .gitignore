@@ -6,3 +6,12 @@ __pycache__/
 .ruff_cache/
 .DS_Store
 *.log
+
+# Models and embeddings
+models/
+*.pkl
+*.h5
+
+# Large datasets
+data/training/*.csv
+data/training/*.pkl

@@ -1,0 +1,38 @@
+[project]
+name = "fake-news-detector"
+version = "0.1.0"
+description = "Flask web app for detecting fake news using existing trained machine learning artifacts."
+readme = "README.md"
+requires-python = ">=3.10,<3.15"
+dependencies = [
+    "flask>=3.0",
+]
+
+[project.optional-dependencies]
+ml = [
+    "numpy>=1.24",
+    "scikit-learn>=1.3",
+    "xgboost>=2.0",
+]
+embeddings = [
+    "numpy>=1.24",
+    "spacy>=3.7",
+]
+training = [
+    "catboost>=1.2",
+    "gensim>=4.3",
+    "joblib>=1.3",
+    "lightgbm>=4.0",
+    "matplotlib>=3.8",
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "psutil>=5.9",
+    "scikit-learn>=1.3",
+    "seaborn>=0.13",
+    "spacy>=3.7",
+    "tensorflow>=2.15; python_version < '3.14'",
+    "xgboost>=2.0",
+]
+
+[tool.uv]
+package = false
